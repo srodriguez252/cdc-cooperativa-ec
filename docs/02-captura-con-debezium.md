@@ -57,7 +57,7 @@ captura:
 | | p50 | p95 | p99 |
 |---|---:|---:|---:|
 | Sin captura | 8,7 ms | 15,7 ms | 33,5 ms |
-| Con captura | COMPLETAR | COMPLETAR | COMPLETAR |
+| Con captura | 8,3 ms | 13,0 ms | 16,8 ms |
  
 La foto inicial es la excepción: lee las tablas completas una vez. En un core real se programa
 fuera del horario de atención.
