@@ -112,6 +112,11 @@ def cargar(
     rng = random.Random(cfg.SEMILLA)
     with psycopg.connect(dsn) as con, con.cursor() as cur:
         if reiniciar:
+            # Recrear las tablas las saca de la publicación: la captura quedaría muda, sin error
+            if cur.execute("SELECT 1 FROM pg_replication_slots "
+                           "WHERE database = current_database()").fetchone():
+                raise SystemExit("La captura de cambios está encendida. Apágala primero con: "
+                                 "python -m cdc_coop.conector eliminar")
             cur.execute("DROP SCHEMA IF EXISTS core CASCADE")
         elif cur.execute("SELECT to_regnamespace('core')").fetchone()[0]:
             raise SystemExit("El core ya existe. Usa --reiniciar para borrarlo y crearlo de nuevo.")
@@ -156,6 +161,7 @@ def cargar(
     with psycopg.connect(dsn, autocommit=True) as con:
         con.execute("ANALYZE")
     return conteos
+
 
 
 def main() -> None:

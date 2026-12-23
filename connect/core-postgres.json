@@ -1,0 +1,27 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "tasks.max": "1",
+
+  "database.hostname": "core",
+  "database.port": "5432",
+  "database.dbname": "core",
+  "database.user": "cdc",
+  "database.password": "${env:CDC_PASSWORD}",
+
+  "topic.prefix": "coop",
+  "plugin.name": "pgoutput",
+  "slot.name": "coop",
+  "publication.name": "cdc_core",
+  "publication.autocreate.mode": "disabled",
+
+  "snapshot.mode": "initial",
+  "heartbeat.interval.ms": "10000",
+
+  "decimal.handling.mode": "string",
+  "time.precision.mode": "isostring",
+  "tombstones.on.delete": "false",
+
+  "topic.creation.default.partitions": "3",
+  "topic.creation.default.replication.factor": "1",
+  "topic.creation.default.retention.ms": "-1"
+}

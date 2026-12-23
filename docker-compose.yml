@@ -7,7 +7,8 @@ services:
       POSTGRES_USER: core
       POSTGRES_PASSWORD: core
       POSTGRES_DB: core
-    command: ["postgres", "-c", "timezone=America/Guayaquil"]
+    # wal_level=logical agrega al log lo necesario para reconstruir cada cambio de fila
+    command: ["postgres", "-c", "timezone=America/Guayaquil", "-c", "wal_level=logical"]
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
@@ -19,5 +20,53 @@ services:
       timeout: 3s
       retries: 20
 
+  kafka:
+    image: apache/kafka:4.3.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      # DENTRO: para los contenedores. FUERA: para los programas de tu equipo
+      KAFKA_LISTENERS: DENTRO://:19092,FUERA://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: DENTRO://kafka:19092,FUERA://127.0.0.1:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: DENTRO:PLAINTEXT,FUERA:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: DENTRO
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      # Un solo nodo: no hay a quién replicar
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    ports:
+      - "127.0.0.1:9092:9092"
+    volumes:
+      - kafka_datos:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9092"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  connect:
+    build: connect
+    environment:
+      CDC_PASSWORD: cdc
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx1g
+    ports:
+      - "127.0.0.1:8083:8083"
+    depends_on:
+      core:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/connectors"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
 volumes:
   core_datos:
+  kafka_datos:

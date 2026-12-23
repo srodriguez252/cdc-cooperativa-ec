@@ -11,6 +11,14 @@ RUTA_ESQUEMA = RUTA_BASE / "sql" / "01_esquema_core.sql"
 # Conexión al core. Se puede cambiar con la variable de entorno CORE_DSN.
 CORE_DSN = os.environ.get("CORE_DSN", "postgresql://core:core@127.0.0.1:5433/core")
 
+# Captura de cambios
+RUTA_SQL_CDC = RUTA_BASE / "sql" / "02_cdc.sql"
+RUTA_CONECTOR = RUTA_BASE / "connect" / "core-postgres.json"
+CONNECT_URL = os.environ.get("CONNECT_URL", "http://127.0.0.1:8083")
+KAFKA = os.environ.get("KAFKA", "127.0.0.1:9092")
+CONECTOR = "coop"   # nombre del conector y de su slot, y prefijo de los topics
+TABLAS = ("agencia", "socio", "cuenta", "movimiento", "credito", "cuota", "retencion")
+
 SEMILLA = 42   # misma semilla = misma carga inicial
 
 # Carga inicial
